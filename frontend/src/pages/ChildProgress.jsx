@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabase";
 import { getChildById } from "../lib/children";
 import { useRiskResult } from "../ml/useRiskResult";
 import ScreeningResult from "../components/ScreeningResult";
+import Chatbot from "../components/Chatbot";
 import "./ChildProgress.css";
 
 const BAND_DETAILS = {
@@ -46,6 +47,7 @@ export default function ChildProgress() {
   const [swampStats, setSwampStats] = useState(null);
   const [desertStats, setDesertStats] = useState(null);
   const [showHandwritingModal, setShowHandwritingModal] = useState(false);
+  const [showChatbot, setShowChatbot] = useState(false);
 
   // Screening insight from on-device ML model
   const { loading: loadingRisk, result, hasData } = useRiskResult(child);
@@ -380,6 +382,33 @@ export default function ChildProgress() {
       {/* Handwriting Screening Modal */}
       {showHandwritingModal && child.handwriting && (
         <ScreeningResult child={child} onClose={() => setShowHandwritingModal(false)} />
+      )}
+
+      {/* Dyslexia RAG Chatbot Popup */}
+      {showChatbot ? (
+        <Chatbot
+          childContext={{
+            name: child.name,
+            age: child.age,
+            grade: child.grade,
+            screeningBand: bandInfo?.label || result?.band || "Typical range",
+            overallAccuracy,
+            totalSessions,
+            swampHits: swampStats?.hits || 0,
+            desertHits: desertStats?.hits || 0,
+            contributions: filteredContributions.map((c) => c.name || c.feature || c).join(", "),
+          }}
+          onClose={() => setShowChatbot(false)}
+        />
+      ) : (
+        <button
+          className="mb-chatbot-launcher"
+          onClick={() => setShowChatbot(true)}
+          title="Ask Dyslexia Specialist & Progress AI"
+        >
+          <span className="mb-chatbot-launcher-icon">💬</span>
+          <span>Ask Dyslexia Help</span>
+        </button>
       )}
     </div>
   );

@@ -1,7 +1,13 @@
-   fastapi
-   uvicorn[standard]
-  tensorflow-cpu
-   opencv-python-headless
-   numpy
-   supabase
-   python-dotenv
+fastapi
+uvicorn[standard]
+tensorflow-cpu
+opencv-python-headless
+numpy
+supabase
+python-dotenv
+langchain
+langchain-community
+faiss-cpu
+sentence-transformers
+pypdf
+httpx
